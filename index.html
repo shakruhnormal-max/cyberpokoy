@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Книга Рецептов Корчмы «Пьяный Гном»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=IM+Fell+English:ital@0;1&family=IM+Fell+DW+Pica:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment:    #f2e8c9;
+    --parchment-dark: #e0d0a0;
+    --ink:          #2a1a0a;
+    --ink-faded:    #5c3d1e;
+    --red-ink:      #8b1a1a;
+    --gold:         #c8922a;
+    --gold-light:   #e8b84b;
+    --leather:      #3d1f0d;
+    --leather-light:#6b3a1f;
+    --shadow:       rgba(0,0,0,0.55);
+    --spine:        #2c1006;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: radial-gradient(ellipse at center, #1a0f06 0%, #0a0603 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 30px 10px 60px;
+    font-family: 'IM Fell English', Georgia, serif;
+    overflow-x: hidden;
+  }
+
+  /* ─── Подвешенная вывеска ─── */
+  .sign-wrap {
+    position: relative;
+    margin-bottom: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .sign-chains {
+    display: flex;
+    gap: 160px;
+    margin-bottom: -2px;
+  }
+  .sign-chains span {
+    width: 3px; height: 38px;
+    background: linear-gradient(to bottom, #888, #555, #888);
+    border-radius: 2px;
+    display: block;
+  }
+  .sign {
+    background: linear-gradient(135deg, #4a2d0e 0%, #2e1a07 60%, #3d2510 100%);
+    border: 3px solid #c8922a;
+    border-radius: 6px;
+    padding: 14px 42px;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.7), inset 0 1px 0 rgba(200,146,42,0.3);
+    position: relative;
+  }
+  .sign::before, .sign::after {
+    content: '⚜';
+    position: absolute;
+    top: 50%; transform: translateY(-50%);
+    color: var(--gold);
+    font-size: 1.4rem;
+    opacity: 0.7;
+  }
+  .sign::before { left: 14px; }
+  .sign::after  { right: 14px; }
+  .sign h1 {
+    font-family: 'IM Fell DW Pica', serif;
+    color: var(--gold-light);
+    font-size: clamp(1.1rem, 3vw, 1.9rem);
+    letter-spacing: 0.08em;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.8), 0 0 20px rgba(200,146,42,0.4);
+    line-height: 1.3;
+  }
+  .sign .subtitle {
+    color: #b8956a;
+    font-size: 0.8rem;
+    font-style: italic;
+    margin-top: 4px;
+    letter-spacing: 0.12em;
+  }
+
+  /* ─── Обёртка книги ─── */
+  .book-wrapper {
+    perspective: 2000px;
+    width: 100%;
+    max-width: 820px;
+    position: relative;
+  }
+
+  /* ─── Сама книга ─── */
+  .book {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: stretch;
+    min-height: 600px;
+    filter: drop-shadow(0 20px 60px rgba(0,0,0,0.9));
+  }
+
+  /* ─── Корешок ─── */
+  .spine {
+    width: 28px;
+    background: linear-gradient(to right, var(--spine), #4a2010 40%, #3d1a08 60%, var(--spine));
+    flex-shrink: 0;
+    border-radius: 4px 0 0 4px;
+    box-shadow: inset -4px 0 8px rgba(0,0,0,0.6);
+    position: relative;
+    overflow: hidden;
+  }
+  .spine::after {
+    content: '';
+    position: absolute;
+    top: 10%; left: 20%; right: 20%; bottom: 10%;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent 0px, transparent 18px,
+      rgba(200,146,42,0.15) 18px, rgba(200,146,42,0.15) 20px
+    );
+  }
+
+  /* ─── Контейнер страниц ─── */
+  .pages-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* ─── Страница ─── */
+  .page {
+    position: absolute;
+    inset: 0;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E"),
+      linear-gradient(160deg, #f5edd5 0%, #ecdbb8 30%, #f0e5c8 60%, #e8d8b0 100%);
+    padding: 0;
+    display: none;
+    flex-direction: column;
+    animation: pageIn 0.35s ease;
+  }
+  .page.active { display: flex; }
+
+  @keyframes pageIn {
+    from { opacity: 0.4; transform: translateX(18px) rotateY(-4deg); }
+    to   { opacity: 1;   transform: translateX(0)    rotateY(0deg);  }
+  }
+
+  /* ─── Внутреннее поле страницы ─── */
+  .page-inner {
+    flex: 1;
+    padding: 36px 44px 24px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold) transparent;
+  }
+  .page-inner::-webkit-scrollbar { width: 5px; }
+  .page-inner::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+  /* тени по краям страницы */
+  .page::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0; width: 18px;
+    background: linear-gradient(to right, rgba(0,0,0,0.18), transparent);
+    pointer-events: none; z-index: 2;
+  }
+  .page::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0; width: 14px;
+    background: linear-gradient(to left, rgba(0,0,0,0.1), transparent);
+    pointer-events: none; z-index: 2;
+  }
+
+  /* ─── Обложка ─── */
+  .cover-page {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E"),
+      linear-gradient(155deg, #4a2508 0%, #2e1505 50%, #3d1e08 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cover-content {
+    text-align: center;
+    padding: 40px 36px;
+  }
+  .cover-ornament {
+    color: var(--gold);
+    font-size: 2.8rem;
+    line-height: 1;
+    margin-bottom: 10px;
+    text-shadow: 0 0 20px rgba(200,146,42,0.5);
+    animation: glow 3s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { text-shadow: 0 0 10px rgba(200,146,42,0.3); }
+    to   { text-shadow: 0 0 30px rgba(200,146,42,0.7), 0 0 60px rgba(200,146,42,0.2); }
+  }
+  .cover-title {
+    font-family: 'IM Fell DW Pica', serif;
+    color: var(--gold-light);
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    line-height: 1.25;
+    margin: 16px 0 8px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+  }
+  .cover-subtitle {
+    color: #b8956a;
+    font-size: 0.9rem;
+    font-style: italic;
+    letter-spacing: 0.1em;
+    margin-bottom: 28px;
+  }
+  .cover-rule {
+    width: 80%; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 16px auto;
+  }
+  .cover-lore {
+    color: #c8a870;
+    font-size: 0.85rem;
+    font-style: italic;
+    line-height: 1.7;
+    max-width: 320px;
+    margin: 0 auto 24px;
+  }
+  .cover-start-btn {
+    background: linear-gradient(135deg, #c8922a, #8b5e1a);
+    color: #fff8e8;
+    border: 2px solid #e8b84b;
+    padding: 11px 32px;
+    font-family: 'IM Fell English', serif;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    border-radius: 3px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    transition: all 0.2s;
+  }
+  .cover-start-btn:hover {
+    background: linear-gradient(135deg, #e8b84b, #c8922a);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6), 0 0 20px rgba(200,146,42,0.3);
+  }
+
+  /* ─── Содержание ─── */
+  .toc-title {
+    font-family: 'IM Fell DW Pica', serif;
+    color: var(--red-ink);
+    font-size: 1.7rem;
+    text-align: center;
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+  }
+  .toc-rule {
+    width: 70%; height: 1px;
+    background: linear-gradient(to right, transparent, var(--ink-faded), transparent);
+    margin: 0 auto 20px;
+  }
+  .toc-section {
+    margin-bottom: 18px;
+  }
+  .toc-section-head {
+    font-family: 'IM Fell DW Pica', serif;
+    color: var(--red-ink);
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid rgba(92,61,30,0.3);
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+  }
+  .toc-item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 3px 0;
+    cursor: pointer;
+    transition: color 0.15s;
+    color: var(--ink-faded);
+    font-size: 0.88rem;
+  }
+  .toc-item:hover { color: var(--red-ink); }
+  .toc-item .toc-dots {
+    flex: 1;
+    border-bottom: 1px dotted rgba(92,61,30,0.35);
+    margin: 0 4px;
+    position: relative; top: -3px;
+  }
+  .toc-item .toc-pg {
+    color: var(--ink-faded);
+    font-size: 0.8rem;
+    font-style: italic;
+  }
+  .toc-icon { font-size: 0.75rem; }
+
+  /* ─── Заголовки страниц ─── */
+  .page-chapter {
+    font-family: 'IM Fell DW Pica', serif;
+    color: var(--red-ink);
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 4px;
+    letter-spacing: 0.06em;
+  }
+  .page-chapter-sub {
+    text-align: center;
+    color: var(--ink-faded);
+    font-size: 0.78rem;
+    font-style: italic;
+    margin-bottom: 14px;
+  }
+  .page-divider {
+    width: 80%; height: 1px;
+    background: linear-gradient(to right, transparent, var(--ink-faded) 30%, var(--ink-faded) 70%, transparent);
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  .page-divider::after {
+    content: '✦';
+    position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+    color: var(--gold); font-size: 0.8rem; background: transparent;
+  }
+
+  /* ─── Карточка рецепта ─── */
+  .recipe-card {
+    background: rgba(0,0,0,0.04);
+    border: 1px solid rgba(92,61,30,0.25);
+    border-radius: 3px;
+    padding: 14px 18px 12px;
+    margin-bottom: 18px;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .recipe-card:hover {
+    background: rgba(200,146,42,0.06);
+  }
+  .recipe-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 8px; bottom: 8px;
+    width: 3px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    border-radius: 2px;
+  }
+
+  .recipe-name {
+    font-family: 'IM Fell DW Pica', serif;
+    color: var(--ink);
+    font-size: 1.15rem;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .recipe-name .quality-badge {
+    font-size: 0.65rem;
+    background: var(--gold);
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-family: 'IM Fell English', serif;
+    font-style: normal;
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+  }
+  .recipe-names-row {
+    color: var(--ink-faded);
+    font-size: 0.73rem;
+    font-style: italic;
+    margin-bottom: 10px;
+    padding-left: 2px;
+  }
+  .recipe-names-row span { margin: 0 4px; }
+
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    margin-bottom: 10px;
+  }
+  .recipe-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .recipe-field-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    font-family: 'IM Fell English', serif;
+  }
+  .recipe-field-val {
+    font-size: 0.85rem;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  .ingredients-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 6px 0 4px;
+  }
+  .ingredient-tag {
+    background: rgba(92,61,30,0.1);
+    border: 1px solid rgba(92,61,30,0.2);
+    border-radius: 2px;
+    padding: 2px 8px;
+    font-size: 0.78rem;
+    color: var(--ink);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .ingredient-tag .ing-icon { font-size: 0.7rem; }
+
+  .effects-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .effect-pill {
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 0.74rem;
+    font-style: italic;
+    border: 1px solid;
+  }
+
+  .recipe-lore {
+    font-size: 0.8rem;
+    color: var(--ink-faded);
+    font-style: italic;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dotted rgba(92,61,30,0.25);
+    line-height: 1.5;
+  }
+
+  /* алкоголь-бар */
+  .alc-bar-wrap {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .alc-bar {
+    height: 6px; border-radius: 3px;
+    background: rgba(92,61,30,0.15);
+    flex: 1; overflow: hidden;
+  }
+  .alc-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(to right, #c8922a, #8b1a1a);
+    transition: width 0.4s;
+  }
+  .alc-label { font-size: 0.72rem; color: var(--ink-faded); min-width: 24px; text-align: right; }
+
+  /* категория-пилюля */
+  .cat-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 2px;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-left: 6px;
+    font-style: normal;
+  }
+
+  /* ─── Страница-колонтитул ─── */
+  .page-footer {
+    padding: 10px 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(92,61,30,0.25);
+    flex-shrink: 0;
+  }
+  .page-num {
+    font-size: 0.75rem;
+    color: var(--ink-faded);
+    font-style: italic;
+  }
+  .page-watermark {
+    font-size: 0.65rem;
+    color: rgba(92,61,30,0.35);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-style: italic;
+  }
+
+  /* ─── Навигация ─── */
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    background: linear-gradient(135deg, var(--leather-light), var(--leather));
+    color: var(--parchment);
+    border: 2px solid var(--gold);
+    padding: 9px 22px;
+    font-family: 'IM Fell English', serif;
+    font-size: 0.88rem;
+    cursor: pointer;
+    border-radius: 3px;
+    letter-spacing: 0.06em;
+    transition: all 0.2s;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+  }
+  .nav-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #8b5e2a, #5c3010);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 16px rgba(0,0,0,0.6), 0 0 12px rgba(200,146,42,0.2);
+  }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+  .nav-counter {
+    color: var(--parchment-dark);
+    font-family: 'IM Fell DW Pica', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    min-width: 80px;
+    text-align: center;
+  }
+  .nav-dots {
+    display: flex; gap: 6px; align-items: center;
+  }
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(200,146,42,0.3);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    border: 1px solid rgba(200,146,42,0.5);
+  }
+  .nav-dot.active {
+    background: var(--gold);
+    transform: scale(1.3);
+  }
+
+  /* ─── Краткий глоссарий в конце ─── */
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .gloss-item {
+    background: rgba(0,0,0,0.04);
+    border-left: 3px solid var(--gold);
+    padding: 6px 10px;
+    border-radius: 0 3px 3px 0;
+  }
+  .gloss-term {
+    font-family: 'IM Fell DW Pica', serif;
+    color: var(--ink);
+    font-size: 0.9rem;
+  }
+  .gloss-def {
+    color: var(--ink-faded);
+    font-size: 0.76rem;
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 600px) {
+    .page-inner { padding: 22px 18px 16px; }
+    .page-footer { padding: 8px 18px; }
+    .recipe-grid { grid-template-columns: 1fr; gap: 4px; }
+    .cover-title { font-size: 1.4rem; }
+    .glossary-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sign-wrap">
+  <div class="sign-chains"><span></span><span></span></div>
+  <div class="sign">
+    <h1>Корчма «Пьяный Гном»</h1>
+    <div class="subtitle">— Варим с любовью, пьём с умом —</div>
+  </div>
+</div>
+
+<div class="book-wrapper">
+  <div class="book">
+    <div class="spine"></div>
+    <div class="pages-container" id="pagesContainer">
+
+      <!-- ══════ ОБЛОЖКА ══════ -->
+      <div class="page cover-page active" id="page-0">
+        <div class="cover-content">
+          <div class="cover-ornament">⚗</div>
+          <div class="cover-title">Книга Варения<br>и Стряпни</div>
+          <div class="cover-subtitle">Тайное ремесло корчмаря</div>
+          <div class="cover-rule"></div>
+          <div class="cover-lore">
+            Сей труд собран мастером Бруном Бочкарём,
+            хранителем очага и котла.<br>
+            Пусть рецепты служат тебе верой и правдой,
+            странник, ибо пустой желудок — враг доброй дороги.
+          </div>
+          <div class="cover-rule"></div>
+          <button class="cover-start-btn" onclick="goToPage(1)">📖 Открыть книгу</button>
+        </div>
+      </div>
+
+      <!-- ══════ СОДЕРЖАНИЕ ══════ -->
+      <div class="page" id="page-1">
+        <div class="page-inner">
+          <div class="toc-title">Содержание</div>
+          <div class="toc-rule"></div>
+
+          <div class="toc-section">
+            <div class="toc-section-head">🍺 Хмельные напитки</div>
+            <div class="toc-item" onclick="goToPage(2)"><span class="toc-icon">🌾</span> Пиво и эль <span class="toc-dots"></span><span class="toc-pg">стр. II</span></div>
+            <div class="toc-item" onclick="goToPage(3)"><span class="toc-icon">🍷</span> Вина и медовуха <span class="toc-dots"></span><span class="toc-pg">стр. III</span></div>
+            <div class="toc-item" onclick="goToPage(4)"><span class="toc-icon">🔥</span> Крепкие духи <span class="toc-dots"></span><span class="toc-pg">стр. IV</span></div>
+            <div class="toc-item" onclick="goToPage(5)"><span class="toc-icon">✨</span> Редкие зелья <span class="toc-dots"></span><span class="toc-pg">стр. V</span></div>
+          </div>
+
+          <div class="toc-section">
+            <div class="toc-section-head">🍲 Стряпня корчмаря</div>
+            <div class="toc-item" onclick="goToPage(6)"><span class="toc-icon">🥣</span> Похлёбки и супы <span class="toc-dots"></span><span class="toc-pg">стр. VI</span></div>
+            <div class="toc-item" onclick="goToPage(7)"><span class="toc-icon">🥩</span> Тушёное и жаркое <span class="toc-dots"></span><span class="toc-pg">стр. VII</span></div>
+          </div>
+
+          <div class="toc-section">
+            <div class="toc-section-head">🆕 Новые рецепты</div>
+            <div class="toc-item" onclick="goToPage(8)"><span class="toc-icon">🍵</span> Чаи и настои <span class="toc-dots"></span><span class="toc-pg">стр. VIII</span></div>
+            <div class="toc-item" onclick="goToPage(9)"><span class="toc-icon">☠</span> Запретные зелья <span class="toc-dots"></span><span class="toc-pg">стр. IX</span></div>
+          </div>
+
+          <div class="toc-section">
+            <div class="toc-section-head">📜 Приложения</div>
+            <div class="toc-item" onclick="goToPage(10)"><span class="toc-icon">📚</span> Глоссарий мастера <span class="toc-dots"></span><span class="toc-pg">стр. X</span></div>
+          </div>
+
+          <div style="margin-top:24px; padding: 14px; border: 1px solid rgba(92,61,30,0.25); border-radius:3px; background:rgba(0,0,0,0.03);">
+            <div style="font-family:'IM Fell DW Pica',serif; color:var(--red-ink); font-size:0.85rem; margin-bottom:6px;">⚠ Напоминание мастера</div>
+            <div style="font-size:0.78rem; color:var(--ink-faded); font-style:italic; line-height:1.6;">
+              Качество напитка зависит от точности варения. Чем выше сложность (⭐) — тем строже следуй рецепту.
+              Плохо сваренное питьё может дать обратный эффект.
+              Имена даны для трёх уровней качества: слабый / средний / отличный.
+            </div>
+          </div>
+        </div>
+        <div class="page-footer">
+          <span class="page-num">I</span>
+          <span class="page-watermark">Корчма «Пьяный Гном»</span>
+          <span class="page-num">I</span>
+        </div>
+      </div>
+
+      <!-- ══════ СТРАНИЦА II — ПИВО ══════ -->
+      <div class="page" id="page-2">
+        <div class="page-inner">
+          <div class="page-chapter">🌾 Пиво и Эль</div>
+          <div class="page-chapter-sub">«Добрый эль согревает душу и крепит кости»</div>
+          <div class="page-divider"></div>
+
+          <!-- Пшеничное пиво -->
+          <div class="recipe-card">
+            <div class="recipe-name">
+              Пшеничное пиво
+              <span class="quality-badge">⭐ Просто</span>
+              <span class="cat-badge" style="background:rgba(255,184,77,0.2);color:#8b5e1a;border:1px solid rgba(255,184,77,0.4);">🍺 Пиво</span>
+            </div>
+            <div class="recipe-names-row">
+              <span>😟 Мутное пшеничное</span>›
+              <span>😊 Пшеничное пиво</span>›
+              <span>🌟 Изысканное пшеничное</span>
+            </div>
+            <div class="recipe-grid">
+              <div class="recipe-field">
+                <div class="recipe-field-label">🌿 Ингредиенты</div>
+                <div class="ingredients-list">
+                  <span class="ingredient-tag"><span class="ing-icon">🌾</span> Пшеница ×3</span>
+                </div>
+              </div>
+              <div class="recipe-field">
+                <div class="recipe-field-label">🪵 Бочка</div>
+                <div class="recipe-field-val">Берёзовая</div>
+              </div>
+              <div class="recipe-field">
+                <div class="recipe-field-label">🔥 Варка</div>
+                <div class="recipe-field-val">8 мин. · 0 дист.</div>
+              </div>
+              <div class="recipe-field">
+                <div class="recipe-field-label">⏳ Выдержка</div>
+                <div class="recipe-field-val">2 года в бочке</div>
+              </div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;">
+              <div class="recipe-field-label">🍾 Хмель</div>
+              <div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:5%"></div></div><span class="alc-label">5</span></div>
+            </div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(255,215,0,0.12);border-color:rgba(255,215,0,0.4);color:#6b4e00;">💛 Поглощение I–II · 2 мин</span>
+            </div>
+            <div class="recipe-lore">Освежающее пиво, дающее золотой щит. Первый выбор путника после дальней дороги.</div>
+          </div>
+
+          <!-- Обычное пиво -->
+          <div class="recipe-card">
+            <div class="recipe-name">
+              Пиво
+              <span class="quality-badge">⭐ Просто</span>
+            </div>
+            <div class="recipe-names-row">
+              <span>😟 Разливное</span>› <span>😊 Пиво</span>› <span>🌟 Элитное пиво</span>
+            </div>
+            <div class="recipe-grid">
+              <div class="recipe-field">
+                <div class="recipe-field-label">🌿 Ингредиенты</div>
+                <div class="ingredients-list">
+                  <span class="ingredient-tag"><span class="ing-icon">🌾</span> Пшеница ×6</span>
+                </div>
+              </div>
+              <div class="recipe-field">
+                <div class="recipe-field-label">🪵 Бочка</div>
+                <div class="recipe-field-val">Любая</div>
+              </div>
+              <div class="recipe-field">
+                <div class="recipe-field-label">🔥 Варка</div>
+                <div class="recipe-field-val">8 мин. · 0 дист.</div>
+              </div>
+              <div class="recipe-field">
+                <div class="recipe-field-label">⏳ Выдержка</div>
+                <div class="recipe-field-val">3 года в бочке</div>
+              </div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;">
+              <div class="recipe-field-label">🍾 Хмель</div>
+              <div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:6%"></div></div><span class="alc-label">6</span></div>
+            </div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(255,215,0,0.12);border-color:rgba(255,215,0,0.4);color:#6b4e00;">💛 Поглощение II–III · 2 мин</span>
+            </div>
+            <div class="recipe-lore">Даёт дополнительную защиту. Незаменим в таверне после долгого дня.</div>
+          </div>
+
+          <!-- Тёмное пиво -->
+          <div class="recipe-card">
+            <div class="recipe-name">
+              Тёмное пиво
+              <span class="quality-badge">⭐⭐ Средне</span>
+            </div>
+            <div class="recipe-names-row">
+              <span>😟 Тёмное</span>› <span>😊 Тёмное пиво</span>› <span>🌟 Крафтовый стаут</span>
+            </div>
+            <div class="recipe-grid">
+              <div class="recipe-field">
+                <div class="recipe-field-label">🌿 Ингредиенты</div>
+                <div class="ingredients-list">
+                  <span class="ingredient-tag"><span class="ing-icon">🌾</span> Пшеница ×6</span>
+                </div>
+              </div>
+              <div class="recipe-field">
+                <div class="recipe-field-label">🪵 Бочка</div>
+                <div class="recipe-field-val">Тёмный дуб</div>
+              </div>
+              <div class="recipe-field">
+                <div class="recipe-field-label">🔥 Варка</div>
+                <div class="recipe-field-val">8 мин. · 0 дист.</div>
+              </div>
+              <div class="recipe-field">
+                <div class="recipe-field-label">⏳ Выдержка</div>
+                <div class="recipe-field-val">8 лет в бочке</div>
+              </div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;">
+              <div class="recipe-field-label">🍾 Хмель</div>
+              <div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:7%"></div></div><span class="alc-label">7</span></div>
+            </div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(255,215,0,0.12);border-color:rgba(255,215,0,0.4);color:#6b4e00;">💛 Поглощение III · 2 мин</span>
+              <span class="effect-pill" style="background:rgba(100,149,237,0.12);border-color:rgba(100,149,237,0.4);color:#1a3c6b;">🛡 Сопротивление II · 1 мин</span>
+            </div>
+            <div class="recipe-lore">Даёт поглощение и сопротивление. Бочку тёмного дуба не заменить ничем — секрет горьковатого привкуса.</div>
+          </div>
+
+          <!-- Шахтёрский эль -->
+          <div class="recipe-card">
+            <div class="recipe-name">
+              Шахтёрский стаут
+              <span class="quality-badge">⭐⭐⭐ Средне</span>
+            </div>
+            <div class="recipe-names-row">
+              <span>😟 Грязный Эль</span>› <span>😊 Шахтёрский стаут</span>› <span>🌟 Гномье пиво</span>
+            </div>
+            <div class="recipe-grid">
+              <div class="recipe-field">
+                <div class="recipe-field-label">🌿 Ингредиенты</div>
+                <div class="ingredients-list">
+                  <span class="ingredient-tag">🌾 Пшеница ×5</span>
+                  <span class="ingredient-tag">🪨 Уголь ×1</span>
+                  <span class="ingredient-tag">🪨 Сырое железо ×1</span>
+                </div>
+              </div>
+              <div class="recipe-field">
+                <div class="recipe-field-label">🪵 Бочка</div>
+                <div class="recipe-field-val">Тёмный дуб</div>
+              </div>
+              <div class="recipe-field">
+                <div class="recipe-field-label">🔥 Варка</div>
+                <div class="recipe-field-val">10 мин. · 0 дист.</div>
+              </div>
+              <div class="recipe-field">
+                <div class="recipe-field-label">⏳ Выдержка</div>
+                <div class="recipe-field-val">5 лет в бочке</div>
+              </div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;">
+              <div class="recipe-field-label">🍾 Хмель</div>
+              <div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:8%"></div></div><span class="alc-label">8</span></div>
+            </div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(139,90,43,0.12);border-color:rgba(139,90,43,0.4);color:#5c3010;">⛏ Быстрая добыча I–IV · 3–5 мин</span>
+              <span class="effect-pill" style="background:rgba(50,50,80,0.12);border-color:rgba(80,80,140,0.4);color:#2a2a5c;">🌙 Ночное зрение · 5 мин</span>
+            </div>
+            <div class="recipe-lore">Идеально для долгой работы в шахте. Гномы знают своё дело.</div>
+          </div>
+
+        </div>
+        <div class="page-footer">
+          <span class="page-num">II</span>
+          <span class="page-watermark">Пиво и Эль</span>
+          <span class="page-num">II</span>
+        </div>
+      </div>
+
+      <!-- ══════ СТРАНИЦА III — ВИНА И МЁД ══════ -->
+      <div class="page" id="page-3">
+        <div class="page-inner">
+          <div class="page-chapter">🍷 Вина и Медовуха</div>
+          <div class="page-chapter-sub">«Мёд — пища богов, вино — дар земли»</div>
+          <div class="page-divider"></div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Красное вино <span class="quality-badge">⭐⭐⭐⭐ Сложно</span></div>
+            <div class="recipe-names-row"><span>😟 Вино из ягод</span>› <span>😊 Красное вино</span>› <span>🌟 Благородное вино</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field">
+                <div class="recipe-field-label">🌿 Ингредиенты</div>
+                <div class="ingredients-list"><span class="ingredient-tag">🫐 Сладкие ягоды ×5</span></div>
+              </div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Любая</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">5 мин. · 0 дист.</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">20 лет — терпение!</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🍾 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:8%"></div></div><span class="alc-label">8</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(220,20,60,0.1);border-color:rgba(220,20,60,0.35);color:#7a0a1a;">❤ Регенерация II · 30 сек</span>
+            </div>
+            <div class="recipe-lore">Даёт эффект восстановления здоровья. Долгое созревание — залог благородства.</div>
+          </div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Медовуха <span class="quality-badge">⭐⭐ Средне</span></div>
+            <div class="recipe-names-row"><span>😟 Простой мёд</span>› <span>😊 Медовуха</span>› <span>🌟 Золотой мёд</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🌿 Сахарный тростник ×6</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Дуб</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">3 мин. · 0 дист.</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">4 года в бочке</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🍾 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:9%"></div></div><span class="alc-label">9</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(139,90,43,0.12);border-color:rgba(139,90,43,0.4);color:#5c3010;">⛏ Быстрая добыча II · 1 мин</span>
+            </div>
+            <div class="recipe-lore">Даёт прилив сил. Варится быстро — готова к столу через несколько лет.</div>
+          </div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Яблочная медовуха <span class="quality-badge">⭐⭐⭐⭐ Сложно</span></div>
+            <div class="recipe-names-row"><span>😟 Яблочная медовуха</span>› <span>😊 Сладкий мёд</span>› <span>🌟 Золотой яблочный мёд</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🌿 Тростник ×6</span><span class="ingredient-tag">🍎 Яблоко ×2</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Дуб</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">4 мин. · 0 дист.</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">4 года в бочке</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🍾 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:11%"></div></div><span class="alc-label">11</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(30,100,200,0.1);border-color:rgba(30,100,200,0.35);color:#0a2a6b;">🌊 Дыхание под водой · 2.5 мин</span>
+              <span class="effect-pill" style="background:rgba(180,30,30,0.1);border-color:rgba(180,30,30,0.35);color:#6b0a0a;">⚔ Сила I–II · 1 мин</span>
+            </div>
+            <div class="recipe-lore">Позволяет дышать под водой и даёт силу. Морякам — первое средство!</div>
+          </div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Свекольный квас <span class="quality-badge">⭐⭐ Средне</span></div>
+            <div class="recipe-names-row"><span>😟 Закисшая бурда</span>› <span>😊 Свекольный квас</span>› <span>🌟 Домашний квас</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🫚 Свёкла ×6</span><span class="ingredient-tag">🍞 Хлеб ×1</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Дуб</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">4 мин. · 0 дист.</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">2 года в бочке</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🍾 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:2%"></div></div><span class="alc-label">2</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(34,139,34,0.1);border-color:rgba(34,139,34,0.35);color:#0a4a0a;">🌿 Насыщение · мгн.</span>
+              <span class="effect-pill" style="background:rgba(220,20,60,0.1);border-color:rgba(220,20,60,0.35);color:#7a0a1a;">❤ Лечение · мгн.</span>
+            </div>
+            <div class="recipe-lore">Сытный и бодрящий напиток. Слабейший хмель — подходит даже детям корчмаря.</div>
+          </div>
+
+        </div>
+        <div class="page-footer">
+          <span class="page-num">III</span>
+          <span class="page-watermark">Вина и Медовуха</span>
+          <span class="page-num">III</span>
+        </div>
+      </div>
+
+      <!-- ══════ СТРАНИЦА IV — КРЕПКИЕ ДУХИ ══════ -->
+      <div class="page" id="page-4">
+        <div class="page-inner">
+          <div class="page-chapter">🔥 Крепкие Духи</div>
+          <div class="page-chapter-sub">«Слабаки пьют воду. Герои — виски»</div>
+          <div class="page-divider"></div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Виски <span class="quality-badge">⭐⭐⭐⭐⭐⭐⭐ Сложно</span></div>
+            <div class="recipe-names-row"><span>😟 Дешёвый виски</span>› <span>😊 Виски</span>› <span>🌟 Шотландский виски</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🌾 Пшеница ×10</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Ель</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка + Дист.</div><div class="recipe-field-val">10 мин · 2× (50 сек)</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">18 лет — ждём!</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🍾 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:26%"></div></div><span class="alc-label">26</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(180,30,30,0.1);border-color:rgba(180,30,30,0.35);color:#6b0a0a;">⚔ Сила II–III · 1.5 мин</span>
+            </div>
+            <div class="recipe-lore">Увеличивает силу атаки. Требует елового дерева и почти два десятилетия выдержки.</div>
+          </div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Ром <span class="quality-badge">⭐⭐⭐⭐⭐⭐ Сложно</span></div>
+            <div class="recipe-names-row"><span>😟 Горький ром</span>› <span>😊 Пряный ром</span>› <span>🌟 Золотой ром</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🌿 Тростник ×18</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Дуб</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка + Дист.</div><div class="recipe-field-val">6 мин · 2× (30 сек)</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">14 лет в бочке</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🍾 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:30%"></div></div><span class="alc-label">30</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(255,100,0,0.1);border-color:rgba(255,100,0,0.35);color:#7a3000;">🔥 Огнестойкость · 2 мин</span>
+              <span class="effect-pill" style="background:rgba(30,200,30,0.1);border-color:rgba(30,200,30,0.35);color:#0a5a0a;">💨 Скорость I–II · 1 мин</span>
+            </div>
+            <div class="recipe-lore">Огненное сопротивление и скорость. Морской дух в каждой капле.</div>
+          </div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Водка <span class="quality-badge">⭐⭐⭐⭐ Средне</span></div>
+            <div class="recipe-names-row"><span>😟 Палёная водка</span>› <span>😊 Водка</span>› <span>🌟 Русская водка</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🥔 Картофель ×10</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Не нужна</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка + Дист.</div><div class="recipe-field-val">15 мин · 3× дист.</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">Без выдержки</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🍾 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:20%"></div></div><span class="alc-label">20</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(100,149,237,0.12);border-color:rgba(100,149,237,0.4);color:#1a3c6b;">🛡 Сопротивление III · 30 сек</span>
+            </div>
+            <div class="recipe-lore">Кратковременная неуязвимость. Никакой бочки — только котёл и три дистилляции.</div>
+          </div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Кофе ☕ <span class="quality-badge" style="background:#3d1a00;">⭐⭐⭐ | Трезвит</span></div>
+            <div class="recipe-names-row"><span>😟 Остывший кофе</span>› <span>😊 Кофе</span>› <span>🌟 Крепкий эспрессо</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">☕ Бобы какао ×12</span><span class="ingredient-tag">🥛 Молоко ×2</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Без бочки</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">2 мин. · без дист.</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">Пить сразу</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🧊 Хмель (трезвит!)</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:6%;background:linear-gradient(to right,#1a6b6b,#0a3a3a);"></div></div><span class="alc-label">−6</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(220,20,60,0.1);border-color:rgba(220,20,60,0.35);color:#7a0a1a;">❤ Регенерация · 10 сек</span>
+              <span class="effect-pill" style="background:rgba(30,200,30,0.1);border-color:rgba(30,200,30,0.35);color:#0a5a0a;">💨 Скорость I–II · 2 мин</span>
+              <span class="effect-pill" style="background:rgba(139,90,43,0.12);border-color:rgba(139,90,43,0.4);color:#5c3010;">⛏ Спешка I–II · 2 мин</span>
+            </div>
+            <div class="recipe-lore">Трезвит! Невероятная скорость и спешка. Лучший будильник для пьяного стражника.</div>
+          </div>
+
+        </div>
+        <div class="page-footer">
+          <span class="page-num">IV</span>
+          <span class="page-watermark">Крепкие Духи</span>
+          <span class="page-num">IV</span>
+        </div>
+      </div>
+
+      <!-- ══════ СТРАНИЦА V — РЕДКИЕ ЗЕЛЬЯ ══════ -->
+      <div class="page" id="page-5">
+        <div class="page-inner">
+          <div class="page-chapter">✨ Редкие Зелья</div>
+          <div class="page-chapter-sub">«Края и Преисподней рецепты — лишь для смелых»</div>
+          <div class="page-divider"></div>
+
+          <div class="recipe-card" style="border-color:rgba(147,0,211,0.3);">
+            <div class="recipe-name">Настойка Края <span class="quality-badge" style="background:#4a0080;">⭐⭐⭐⭐⭐⭐ Редкий</span></div>
+            <div class="recipe-names-row"><span>😟 Странная жижа</span>› <span>😊 Эндер-ликёр</span>› <span>🌟 Настойка Края</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🟣 Хорус-фрукт ×5</span><span class="ingredient-tag">🍬 Сахар ×2</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Искажённое дерево</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка + Дист.</div><div class="recipe-field-val">15 мин · 3× (40 сек)</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">10 лет в бочке</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🍾 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:15%;background:linear-gradient(to right,#7b00d4,#4a0080);"></div></div><span class="alc-label">15</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(147,0,211,0.1);border-color:rgba(147,0,211,0.4);color:#4a0080;">🪶 Медленное падение I–II · 2 мин</span>
+              <span class="effect-pill" style="background:rgba(147,0,211,0.1);border-color:rgba(147,0,211,0.4);color:#4a0080;">🐸 Прыжок I–III · 2 мин</span>
+            </div>
+            <div class="recipe-lore">Тело становится лёгким как пушинка. Добывать хорус-фрукт нужно в Крае — путь опасен.</div>
+          </div>
+
+          <div class="recipe-card" style="border-color:rgba(180,0,0,0.35);">
+            <div class="recipe-name">Кровь Гаста <span class="quality-badge" style="background:#8b0000;">⭐⭐⭐⭐⭐⭐⭐⭐ Легенда</span></div>
+            <div class="recipe-names-row"><span>😟 Жгучая вода</span>› <span>😊 Адская текила</span>› <span>🌟 Кровь Гаста</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🍄 Адский нарост ×5</span><span class="ingredient-tag">🔴 Магма-крем ×1</span><span class="ingredient-tag">🌿 Тростник ×4</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Багровое дерево</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка + Дист.</div><div class="recipe-field-val">12 мин · 4× дист.</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">15 лет в адской бочке</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🍾 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:35%;background:linear-gradient(to right,#ff4500,#8b0000);"></div></div><span class="alc-label">35</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(255,100,0,0.1);border-color:rgba(255,69,0,0.5);color:#7a2000;">🔥 Огнестойкость · 5 мин</span>
+              <span class="effect-pill" style="background:rgba(180,30,30,0.1);border-color:rgba(180,30,30,0.4);color:#6b0a0a;">⚔ Сила II–IV · 2 мин</span>
+              <span class="effect-pill" style="background:rgba(30,200,30,0.1);border-color:rgba(30,200,30,0.35);color:#0a5a0a;">💨 Скорость I–II · 2 мин</span>
+            </div>
+            <div class="recipe-lore">Обжигает горло, но даёт невероятную силу. Ингредиенты добываются в Аду — будь осторожен, смертный.</div>
+          </div>
+
+          <div class="recipe-card" style="border-color:rgba(200,200,50,0.3);">
+            <div class="recipe-name">Светящийся нектар <span class="quality-badge" style="background:#6b6b00;">⭐⭐⭐⭐ Средне</span></div>
+            <div class="recipe-names-row"><span>😟 Мутный сок</span>› <span>😊 Ягодный нектар</span>› <span>🌟 Светящийся нектар</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">✨ Светягоды ×8</span><span class="ingredient-tag">🍯 Мёд ×1</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Берёза</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">5 мин · 0 дист.</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">4 года в бочке</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🍾 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:5%;background:linear-gradient(to right,#d4c800,#8b8b00);"></div></div><span class="alc-label">5</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(220,20,60,0.1);border-color:rgba(220,20,60,0.35);color:#7a0a1a;">❤ Регенерация I–II · 45 сек</span>
+              <span class="effect-pill" style="background:rgba(100,200,100,0.12);border-color:rgba(100,200,100,0.4);color:#0a4a0a;">🍀 Удача I–II · 2 мин</span>
+            </div>
+            <div class="recipe-lore">Мягкий вкус и приятное свечение. Удача улыбнётся тому, кто выпьет нектар высшего качества.</div>
+          </div>
+
+        </div>
+        <div class="page-footer">
+          <span class="page-num">V</span>
+          <span class="page-watermark">Редкие Зелья</span>
+          <span class="page-num">V</span>
+        </div>
+      </div>
+
+      <!-- ══════ СТРАНИЦА VI — ПОХЛЁБКИ ══════ -->
+      <div class="page" id="page-6">
+        <div class="page-inner">
+          <div class="page-chapter">🥣 Похлёбки и Супы</div>
+          <div class="page-chapter-sub">«Пустое брюхо к ратному делу негодно»</div>
+          <div class="page-divider"></div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Картофельный суп <span class="quality-badge" style="background:#5c3d1e;">⭐ Просто</span></div>
+            <div class="recipe-names-row"><span>Картофельный суп (одно качество)</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🥔 Картофель ×5</span><span class="ingredient-tag">🌿 Трава ×3</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">3 мин. · без бочки</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🧊 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:0%;"></div></div><span class="alc-label">0</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(220,20,60,0.1);border-color:rgba(220,20,60,0.35);color:#7a0a1a;">❤ Лечение · мгн.</span>
+              <span class="effect-pill" style="background:rgba(34,139,34,0.1);border-color:rgba(34,139,34,0.35);color:#0a4a0a;">🌿 Насыщение</span>
+            </div>
+            <div class="recipe-lore">Простое и сытное блюдо. Лечит и питает — первое блюдо любой корчмы.</div>
+          </div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Грибная похлёбка <span class="quality-badge" style="background:#5c3d1e;">⭐⭐ Средне</span></div>
+            <div class="recipe-names-row"><span>😟 Водянистая похлёбка</span>› <span>😊 Грибная похлёбка</span>› <span>🌟 Наваристый грибной суп</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🍄 Бурый гриб ×3</span><span class="ingredient-tag">🍄 Красный гриб ×3</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">4 мин. · без бочки</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🧊 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:0%"></div></div><span class="alc-label">0</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(220,20,60,0.1);border-color:rgba(220,20,60,0.35);color:#7a0a1a;">❤ Лечение I–III · мгн.</span>
+              <span class="effect-pill" style="background:rgba(220,20,60,0.1);border-color:rgba(220,20,60,0.35);color:#7a0a1a;">💗 Регенерация I–II · 15 сек</span>
+            </div>
+            <div class="recipe-lore">Мгновенно затягивает раны. Оба вида грибов обязательны — иначе вкус не тот!</div>
+          </div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Суп Фугу <span class="quality-badge" style="background:#0a4a0a;">⭐⭐⭐⭐⭐⭐⭐ Опасно!</span></div>
+            <div class="recipe-names-row"><span>😟 Ядовитая уха</span>› <span>😊 Уха из иглобрюха</span>› <span>🌟 Деликатесный суп Фугу</span></div>
+            <div style="font-size:0.75rem;color:#8b0000;font-style:italic;margin-bottom:8px;">⚠ При плохом качестве — яд! Варить строго по рецепту.</div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🐡 Иглобрюх ×1</span><span class="ingredient-tag">🌿 Водоросли ×4</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">10 мин. · без бочки</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🧊 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:0%"></div></div><span class="alc-label">0</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(180,0,180,0.1);border-color:rgba(180,0,180,0.4);color:#6b006b;">☠ Яд III→0 · убывает</span>
+              <span class="effect-pill" style="background:rgba(30,100,200,0.1);border-color:rgba(30,100,200,0.35);color:#0a2a6b;">🌊 Дыхание под водой · 5 мин</span>
+              <span class="effect-pill" style="background:rgba(50,50,80,0.12);border-color:rgba(80,80,140,0.4);color:#2a2a5c;">🌙 Ночное зрение · 5 мин</span>
+            </div>
+            <div class="recipe-lore">Шедевр кулинарии: яд полностью нейтрализован и даёт зрение и дыхание. При плохой варке — смерть.</div>
+          </div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Золотой крем-суп <span class="quality-badge" style="background:#6b4e00;">⭐⭐⭐⭐ Средне</span></div>
+            <div class="recipe-names-row"><span>😟 Пресный суп-пюре</span>› <span>😊 Тыквенный крем-суп</span>› <span>🌟 Золотой крем-суп</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🎃 Тыква ×2</span><span class="ingredient-tag">🥕 Золотая морковь ×1</span><span class="ingredient-tag">🥛 Молоко ×1</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">5 мин. · без бочки</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🧊 Хмель (трезвит)</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:5%;background:linear-gradient(to right,#1a6b6b,#0a3a3a);"></div></div><span class="alc-label">−5</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(34,139,34,0.1);border-color:rgba(34,139,34,0.35);color:#0a4a0a;">🌿 Насыщение I–II</span>
+              <span class="effect-pill" style="background:rgba(255,215,0,0.12);border-color:rgba(255,215,0,0.4);color:#6b4e00;">💛 Поглощение I–III · 2 мин</span>
+              <span class="effect-pill" style="background:rgba(50,50,80,0.12);border-color:rgba(80,80,140,0.4);color:#2a2a5c;">🌙 Ночное зрение · 3 мин</span>
+            </div>
+            <div class="recipe-lore">Защищает золотым щитом и даёт ночное зрение. Трезвит!</div>
+          </div>
+
+        </div>
+        <div class="page-footer">
+          <span class="page-num">VI</span>
+          <span class="page-watermark">Похлёбки и Супы</span>
+          <span class="page-num">VI</span>
+        </div>
+      </div>
+
+      <!-- ══════ СТРАНИЦА VII — ЖАРКОЕ ══════ -->
+      <div class="page" id="page-7">
+        <div class="page-inner">
+          <div class="page-chapter">🥩 Тушёное и Жаркое</div>
+          <div class="page-chapter-sub">«Рагу воина — половина победы»</div>
+          <div class="page-divider"></div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Королевское рагу <span class="quality-badge" style="background:#6b3a00;">⭐⭐⭐ Средне</span></div>
+            <div class="recipe-names-row"><span>😟 Подгоревший гуляш</span>› <span>😊 Мясное рагу</span>› <span>🌟 Королевское рагу</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🥩 Говядина ×3</span><span class="ingredient-tag">🥕 Морковь ×2</span><span class="ingredient-tag">🌾 Пшеница ×1</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">8 мин. · без бочки</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🧊 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:0%"></div></div><span class="alc-label">0</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(34,139,34,0.1);border-color:rgba(34,139,34,0.35);color:#0a4a0a;">🌿 Насыщение I–IV · мгн.</span>
+              <span class="effect-pill" style="background:rgba(100,149,237,0.12);border-color:rgba(100,149,237,0.4);color:#1a3c6b;">🛡 Сопротивление I–II · 1 мин</span>
+              <span class="effect-pill" style="background:rgba(180,30,30,0.1);border-color:rgba(180,30,30,0.35);color:#6b0a0a;">⚔ Сила I–II · 1 мин</span>
+            </div>
+            <div class="recipe-lore">Делает вас крепче и сильнее. Тройной удар: сытость, броня и сила — всё в одном котле.</div>
+          </div>
+
+          <div class="recipe-card">
+            <div class="recipe-name">Рагу из кролика <span class="quality-badge" style="background:#5c3d1e;">⭐⭐⭐ Средне</span></div>
+            <div class="recipe-names-row"><span>😟 Переваренное рагу</span>› <span>😊 Рагу из кролика</span>› <span>🌟 Сытное кроличье рагу</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🐇 Кролик ×2</span><span class="ingredient-tag">🥕 Морковь ×3</span><span class="ingredient-tag">🥔 Картофель ×2</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">6 мин. · без бочки</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🧊 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:0%"></div></div><span class="alc-label">0</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(34,139,34,0.1);border-color:rgba(34,139,34,0.35);color:#0a4a0a;">🌿 Насыщение I–III · мгн.</span>
+              <span class="effect-pill" style="background:rgba(147,0,211,0.1);border-color:rgba(147,0,211,0.4);color:#4a0080;">🐸 Прыжок I–II · 2 мин</span>
+              <span class="effect-pill" style="background:rgba(30,200,30,0.1);border-color:rgba(30,200,30,0.35);color:#0a5a0a;">💨 Скорость I · 2 мин</span>
+            </div>
+            <div class="recipe-lore">Лёгкость в ногах и отличное насыщение. Видно, кролик и в котле прыткий!</div>
+          </div>
+
+          <div style="margin-top:28px; padding: 18px; border: 1px solid rgba(92,61,30,0.3); border-radius:3px; background:rgba(0,0,0,0.04);">
+            <div style="font-family:'IM Fell DW Pica',serif; color:var(--red-ink); font-size:1rem; margin-bottom:10px; text-align:center;">⚗ Таблица крепости</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:0.77rem;color:var(--ink-faded);">
+              <div>🟢 1–5 — лёгкий хмель</div>
+              <div>🟡 6–12 — умеренный</div>
+              <div>🟠 13–25 — крепкий</div>
+              <div>🔴 26–35 — тяжёлый</div>
+              <div>🔵 отриц. — трезвит</div>
+              <div>☠ 35+ — героический</div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px; padding: 14px 18px; border: 1px solid rgba(139,26,26,0.3); border-radius:3px; background:rgba(139,26,26,0.04);">
+            <div style="font-family:'IM Fell DW Pica',serif; color:var(--red-ink); font-size:0.88rem; margin-bottom:6px;">🪵 Дерево для бочки</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;font-size:0.74rem;color:var(--ink-faded);font-style:italic;">
+              <div>1 — Берёза</div><div>2 — Дуб</div>
+              <div>3 — Тропическое</div><div>4 — Ель</div>
+              <div>5 — Акация</div><div>6 — Тёмный дуб</div>
+              <div>7 — Багровое</div><div>8 — Искажённое</div>
+              <div>9 — Мангровое</div><div>0 — Любое</div>
+            </div>
+          </div>
+        </div>
+        <div class="page-footer">
+          <span class="page-num">VII</span>
+          <span class="page-watermark">Тушёное и Жаркое</span>
+          <span class="page-num">VII</span>
+        </div>
+      </div>
+
+      <!-- ══════ СТРАНИЦА VIII — ЧАИ И НАСТОИ ══════ -->
+      <div class="page" id="page-8">
+        <div class="page-inner">
+          <div class="page-chapter">🍵 Чаи и Настои</div>
+          <div class="page-chapter-sub">«Трезвый ум острее меча»</div>
+          <div class="page-divider"></div>
+
+          <!-- Чёрный чай -->
+          <div class="recipe-card">
+            <div class="recipe-name">Чёрный чай <span class="quality-badge" style="background:#1a1a1a;">⭐⭐ Трезвит</span></div>
+            <div class="recipe-names-row"><span>😟 Слабый чёрный чай</span>› <span>😊 Чёрный чай</span>› <span>🌟 Крепкий чёрный чай</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">☕ Бобы какао ×5</span><span class="ingredient-tag">🪣 Ведро воды ×1</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Без бочки</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">3 мин. · без дист.</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">Пить сразу</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🧊 Хмель (трезвит!)</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:4%;background:linear-gradient(to right,#1a6b6b,#0a3a3a);"></div></div><span class="alc-label">−4</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(139,90,43,0.12);border-color:rgba(139,90,43,0.4);color:#5c3010;">⛏ Спешка I–II · 2 мин</span>
+              <span class="effect-pill" style="background:rgba(30,200,30,0.1);border-color:rgba(30,200,30,0.35);color:#0a5a0a;">💨 Скорость I–II · 2 мин</span>
+            </div>
+            <div class="recipe-lore">Бодрит и ускоряет работу. Лучший спутник кузнеца и плотника.</div>
+          </div>
+
+          <!-- Зелёный чай -->
+          <div class="recipe-card">
+            <div class="recipe-name">Зелёный чай <span class="quality-badge" style="background:#1a4a1a;">⭐⭐ Трезвит</span></div>
+            <div class="recipe-names-row"><span>😟 Слабый зелёный чай</span>› <span>😊 Зелёный чай</span>› <span>🌟 Крепкий зелёный чай</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🌿 Трава ×4</span><span class="ingredient-tag">🍬 Сахар ×2</span><span class="ingredient-tag">🪣 Ведро воды ×1</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Без бочки</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">3 мин. · без дист.</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">Пить сразу</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🧊 Хмель (трезвит!)</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:5%;background:linear-gradient(to right,#1a6b6b,#0a3a3a);"></div></div><span class="alc-label">−5</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(30,200,30,0.1);border-color:rgba(30,200,30,0.35);color:#0a5a0a;">💨 Скорость I–II · 2 мин</span>
+              <span class="effect-pill" style="background:rgba(100,200,100,0.12);border-color:rgba(100,200,100,0.4);color:#0a4a0a;">🍀 Удача I–II · 3 мин</span>
+            </div>
+            <div class="recipe-lore">Освежает разум и тело. Хорош перед торговлей — удача улыбнётся!</div>
+          </div>
+
+          <!-- Королевский чай -->
+          <div class="recipe-card">
+            <div class="recipe-name">Королевский чай <span class="quality-badge" style="background:#6b4e00;">⭐⭐⭐⭐ Трезвит</span></div>
+            <div class="recipe-names-row"><span>😟 Горький настой</span>› <span>😊 Крепкий чай</span>› <span>🌟 Королевский чай</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">☕ Бобы какао ×8</span><span class="ingredient-tag">🍬 Сахар ×3</span><span class="ingredient-tag">🍯 Мёд ×1</span><span class="ingredient-tag">🪣 Ведро воды ×1</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Без бочки</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка</div><div class="recipe-field-val">5 мин. · без дист.</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">Пить сразу</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🧊 Хмель (трезвит!)</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:8%;background:linear-gradient(to right,#1a6b6b,#0a3a3a);"></div></div><span class="alc-label">−8</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(139,90,43,0.12);border-color:rgba(139,90,43,0.4);color:#5c3010;">⛏ Спешка II–III · 4 мин</span>
+              <span class="effect-pill" style="background:rgba(30,200,30,0.1);border-color:rgba(30,200,30,0.35);color:#0a5a0a;">💨 Скорость II–III · 4 мин</span>
+              <span class="effect-pill" style="background:rgba(220,20,60,0.1);border-color:rgba(220,20,60,0.35);color:#7a0a1a;">💗 Регенерация I–II · 1 мин</span>
+            </div>
+            <div class="recipe-lore">Мощный прилив энергии. Самый трезвящий напиток — незаменим после тяжёлой попойки.</div>
+          </div>
+
+        </div>
+        <div class="page-footer">
+          <span class="page-num">VIII</span>
+          <span class="page-watermark">Чаи и Настои</span>
+          <span class="page-num">VIII</span>
+        </div>
+      </div>
+
+      <!-- ══════ СТРАНИЦА IX — ЗАПРЕТНЫЕ ЗЕЛЬЯ ══════ -->
+      <div class="page" id="page-9">
+        <div class="page-inner">
+          <div class="page-chapter">☠ Запретные Зелья</div>
+          <div class="page-chapter-sub">«Напитки, запрещённые в трёх королевствах»</div>
+          <div class="page-divider"></div>
+
+          <!-- Золотая текила -->
+          <div class="recipe-card" style="border-color:rgba(200,180,0,0.35);">
+            <div class="recipe-name">Текила <span class="quality-badge" style="background:#6b5800;">⭐⭐⭐⭐⭐⭐⭐ Сложно</span></div>
+            <div class="recipe-names-row"><span>😟 Жгучая текила</span>› <span>😊 Текила</span>› <span>🌟 Золотая текила</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🌵 Кактус ×8</span><span class="ingredient-tag">🌿 Тростник ×6</span><span class="ingredient-tag">🍄 Адский нарост ×2</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Акация</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка + Дист.</div><div class="recipe-field-val">12 мин · 4× (45 сек)</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">8 лет в бочке</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🍾 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:34%;background:linear-gradient(to right,#c8b400,#8b7a00);"></div></div><span class="alc-label">34</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(30,200,30,0.1);border-color:rgba(30,200,30,0.35);color:#0a5a0a;">💨 Скорость II–III · 3 мин</span>
+              <span class="effect-pill" style="background:rgba(180,30,30,0.1);border-color:rgba(180,30,30,0.35);color:#6b0a0a;">⚔ Сила II–III · 2 мин</span>
+            </div>
+            <div class="recipe-lore">Обжигает горло и ускоряет реакцию. Пустынный напиток для воинов без страха.</div>
+          </div>
+
+          <!-- Лавовый отвар -->
+          <div class="recipe-card" style="border-color:rgba(220,50,0,0.4);">
+            <div class="recipe-name">Сердце Вулкана <span class="quality-badge" style="background:#6b1a00;">⭐⭐⭐⭐⭐⭐⭐⭐ Легенда</span></div>
+            <div class="recipe-names-row"><span>😟 Тлеющий отвар</span>› <span>😊 Лавовый отвар</span>› <span>🌟 Сердце Вулкана</span></div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🔴 Магма-крем ×4</span><span class="ingredient-tag">✨ Жаровой порошок ×3</span><span class="ingredient-tag">🍄 Адский нарост ×5</span><span class="ingredient-tag">🪨 Уголь ×2</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Багровое дерево</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка + Дист.</div><div class="recipe-field-val">18 мин · 3× (50 сек)</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">10 лет в адской бочке</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🍾 Хмель</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:28%;background:linear-gradient(to right,#ff4500,#8b0000);"></div></div><span class="alc-label">28</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(255,100,0,0.1);border-color:rgba(255,69,0,0.5);color:#7a2000;">🔥 Огнестойкость II–III · 5 мин</span>
+              <span class="effect-pill" style="background:rgba(180,30,30,0.1);border-color:rgba(180,30,30,0.4);color:#6b0a0a;">⚔ Сила II–III · 3 мин</span>
+              <span class="effect-pill" style="background:rgba(147,0,211,0.1);border-color:rgba(147,0,211,0.4);color:#4a0080;">🌀 Замешательство I–II · 2 мин</span>
+            </div>
+            <div class="recipe-lore">Раскаляет кровь и защищает от огня. Побочный эффект — дезориентация. Только для опытных!</div>
+          </div>
+
+          <!-- Ересь Хоруса -->
+          <div class="recipe-card" style="border-color:rgba(147,0,211,0.45);background:rgba(80,0,120,0.06);">
+            <div class="recipe-name">Абсолютная Ересь <span class="quality-badge" style="background:#3a0060;">☠ Запрещено</span></div>
+            <div class="recipe-names-row"><span>😟 Порченый настой</span>› <span>😊 Ересь Хоруса</span>› <span>🌟 Абсолютная Ересь</span></div>
+            <div style="font-size:0.75rem;color:#8b0000;font-style:italic;margin-bottom:8px;">⚠ Запрещённый напиток Края. Даёт нечеловеческую силу ценой зрения.</div>
+            <div class="recipe-grid">
+              <div class="recipe-field"><div class="recipe-field-label">🌿 Ингредиенты</div><div class="ingredients-list"><span class="ingredient-tag">🟣 Хорус-фрукт ×10</span><span class="ingredient-tag">🍄 Адский нарост ×6</span><span class="ingredient-tag">🔴 Магма-крем ×2</span><span class="ingredient-tag">🍬 Сахар ×5</span><span class="ingredient-tag">✨ Светягоды ×4</span></div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🪵 Бочка</div><div class="recipe-field-val">Искажённое дерево</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">🔥 Варка + Дист.</div><div class="recipe-field-val">25 мин · 5× (70 сек)</div></div>
+              <div class="recipe-field"><div class="recipe-field-label">⏳ Выдержка</div><div class="recipe-field-val">20 лет в запретной бочке</div></div>
+            </div>
+            <div class="recipe-field" style="margin-bottom:8px;"><div class="recipe-field-label">🍾 Хмель ☠</div><div class="alc-bar-wrap"><div class="alc-bar"><div class="alc-fill" style="width:100%;background:linear-gradient(to right,#7b00d4,#2a0060);"></div></div><span class="alc-label">55</span></div></div>
+            <div class="effects-list">
+              <span class="effect-pill" style="background:rgba(0,0,0,0.15);border-color:rgba(0,0,0,0.5);color:#1a1a1a;">🙈 Слепота · 5 мин</span>
+              <span class="effect-pill" style="background:rgba(180,30,30,0.15);border-color:rgba(180,30,30,0.5);color:#6b0a0a;">⚔ Сила IV · 5 мин</span>
+              <span class="effect-pill" style="background:rgba(147,0,211,0.15);border-color:rgba(147,0,211,0.5);color:#4a0080;">🌀 Замешательство III · 5 мин</span>
+            </div>
+            <div class="recipe-lore">Самый сложный рецепт книги. Нечеловеческая сила, но полная слепота. Пить лишь зная, что делаешь.</div>
+          </div>
+
+        </div>
+        <div class="page-footer">
+          <span class="page-num">IX</span>
+          <span class="page-watermark">Запретные Зелья</span>
+          <span class="page-num">IX</span>
+        </div>
+      </div>
+
+      <!-- ══════ СТРАНИЦА X — ГЛОССАРИЙ ══════ -->
+      <div class="page" id="page-10">
+        <div class="page-inner">
+          <div class="page-chapter">📚 Глоссарий Мастера</div>
+          <div class="page-chapter-sub">«Знание рецепта — лишь половина умения»</div>
+          <div class="page-divider"></div>
+
+          <div class="glossary-grid">
+            <div class="gloss-item">
+              <div class="gloss-term">🔥 Варка (котёл)</div>
+              <div class="gloss-def">Ингредиенты варятся в котле над огнём. Время в минутах — строго соблюдай!</div>
+            </div>
+            <div class="gloss-item">
+              <div class="gloss-term">⚗ Дистилляция</div>
+              <div class="gloss-def">Перегонка на зельеварке. Укрепляет дух напитка, убирает примеси.</div>
+            </div>
+            <div class="gloss-item">
+              <div class="gloss-term">🪵 Выдержка в бочке</div>
+              <div class="gloss-def">«Годы» — внутриигровые. Дерево бочки влияет на вкус и эффекты.</div>
+            </div>
+            <div class="gloss-item">
+              <div class="gloss-term">⭐ Сложность</div>
+              <div class="gloss-def">1–10. Чем выше — тем точнее нужно варить. При ошибке — плохое качество.</div>
+            </div>
+            <div class="gloss-item">
+              <div class="gloss-term">😟/😊/🌟 Качество</div>
+              <div class="gloss-def">Три уровня: плохое, среднее, отличное. Влияют на эффекты и имя.</div>
+            </div>
+            <div class="gloss-item">
+              <div class="gloss-term">🍾 Хмель / Алкоголь</div>
+              <div class="gloss-def">От 1 до 35+. Отрицательное значение — трезвит. Слишком много = опьянение.</div>
+            </div>
+            <div class="gloss-item">
+              <div class="gloss-term">💛 Поглощение</div>
+              <div class="gloss-def">Золотые сердца. Временный дополнительный запас здоровья.</div>
+            </div>
+            <div class="gloss-item">
+              <div class="gloss-term">🛡 Сопротивление</div>
+              <div class="gloss-def">Снижает весь получаемый урон на % в зависимости от уровня.</div>
+            </div>
+            <div class="gloss-item">
+              <div class="gloss-term">⛏ Быстрая добыча</div>
+              <div class="gloss-def">Ускоряет добычу блоков. Шахтёрам и строителям — незаменимо.</div>
+            </div>
+            <div class="gloss-item">
+              <div class="gloss-term">🐸 Прыжок</div>
+              <div class="gloss-def">Позволяет прыгать выше. Полезно при исследовании пещер.</div>
+            </div>
+            <div class="gloss-item">
+              <div class="gloss-term">🌙 Ночное зрение</div>
+              <div class="gloss-def">Видишь в темноте как днём. Идеально для шахт и ночных вылазок.</div>
+            </div>
+            <div class="gloss-item">
+              <div class="gloss-term">🍀 Удача</div>
+              <div class="gloss-def">Улучшает добычу из блоков и существ. Аналог зачарования «Удача».</div>
+            </div>
+          </div>
+
+          <div style="margin-top:24px; padding:16px 18px; border:1px solid rgba(92,61,30,0.25); border-radius:3px; background:rgba(0,0,0,0.03);">
+            <div style="font-family:'IM Fell DW Pica',serif;color:var(--red-ink);font-size:1rem;margin-bottom:10px;">📜 Советы корчмаря</div>
+            <div style="font-size:0.8rem;color:var(--ink-faded);font-style:italic;line-height:1.8;">
+              • Точно отсчитывай время варки — не уходи далеко от котла.<br>
+              • Бочки из тёмного дуба и багрового дерева дают самые мощные напитки.<br>
+              • Кофе и тыквенный суп трезвят — держи под рукой.<br>
+              • Суп Фугу при плохой варке — яд. Готовь только с максимальной точностью.<br>
+              • Кровь Гаста требует 4 дистилляции и адскую бочку.<br>
+              • Ересь Хоруса — сложнейший рецепт (сложность 10, хмель 55) — только для героев.<br>
+              • Напитки с отрицательным алкоголем помогают избавиться от опьянения.
+            </div>
+          </div>
+
+          <div style="margin-top:20px;text-align:center;font-size:0.8rem;color:rgba(92,61,30,0.5);font-style:italic;padding-bottom:8px;">
+            — Конец Книги Варения —<br>
+            <span style="font-size:0.7rem;">Составлено для BreweryX · Корчма «Пьяный Гном» · Издание второе, дополненное</span>
+          </div>
+        </div>
+        <div class="page-footer">
+          <span class="page-num">X</span>
+          <span class="page-watermark">Глоссарий</span>
+          <span class="page-num">X</span>
+        </div>
+      </div>
+
+    </div><!-- /pages-container -->
+  </div><!-- /book -->
+</div><!-- /book-wrapper -->
+
+<!-- ─── Навигация ─── -->
+<div class="nav-bar">
+  <button class="nav-btn" id="btnPrev" onclick="changePage(-1)">◂ Назад</button>
+  <div class="nav-dots" id="navDots"></div>
+  <div class="nav-counter" id="navCounter"></div>
+  <button class="nav-btn" id="btnNext" onclick="changePage(1)">Вперёд ▸</button>
+</div>
+
+<script>
+  const TOTAL = 11; // pages 0–10
+  let current = 0;
+
+  const pageNames = ['Обложка','Содержание','Пиво и Эль','Вина и Мёд','Крепкие Духи','Редкие Зелья','Похлёбки','Жаркое','Чаи и Настои','Запретные Зелья','Глоссарий'];
+
+  function buildDots() {
+    const c = document.getElementById('navDots');
+    c.innerHTML = '';
+    for (let i = 0; i < TOTAL; i++) {
+      const d = document.createElement('div');
+      d.className = 'nav-dot' + (i === current ? ' active' : '');
+      d.title = pageNames[i];
+      d.onclick = () => goToPage(i);
+      c.appendChild(d);
+    }
+  }
+
+  function updateUI() {
+    document.querySelectorAll('.page').forEach((p,i) => {
+      p.classList.toggle('active', i === current);
+    });
+    document.getElementById('btnPrev').disabled = current === 0;
+    document.getElementById('btnNext').disabled = current === TOTAL - 1;
+    document.getElementById('navCounter').textContent = pageNames[current];
+    buildDots();
+  }
+
+  function changePage(delta) {
+    const next = current + delta;
+    if (next < 0 || next >= TOTAL) return;
+    current = next;
+    updateUI();
+  }
+
+  function goToPage(idx) {
+    if (idx < 0 || idx >= TOTAL) return;
+    current = idx;
+    updateUI();
+  }
+
+  // Keyboard nav
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changePage(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   changePage(-1);
+  });
+
+  // Touch/swipe
+  let tx = 0;
+  document.getElementById('pagesContainer').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive:true});
+  document.getElementById('pagesContainer').addEventListener('touchend',   e => {
+    const dx = tx - e.changedTouches[0].clientX;
+    if (Math.abs(dx) > 40) changePage(dx > 0 ? 1 : -1);
+  }, {passive:true});
+
+  updateUI();
+</script>
+</body>
+</html>
